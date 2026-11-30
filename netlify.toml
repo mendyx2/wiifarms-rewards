@@ -1,0 +1,29 @@
+# Netlify hosts the investor demo (a static site: no build step).
+# Connect this repository in Netlify and it publishes demo/investor.
+[build]
+  base = "demo/investor"
+  publish = "."
+  command = ""
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "SAMEORIGIN"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+
+[[headers]]
+  for = "/*.webp"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
+
+[[headers]]
+  for = "/*.jpg"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
+
+# wiifarmrewards.io/about opens the About page.
+[[redirects]]
+  from = "/about"
+  to = "/about.html"
+  status = 200
