@@ -1,1 +1,2 @@
-/about  /about.html  200
+/about    /about.html    200
+/r/:code  /?ref=:code    302

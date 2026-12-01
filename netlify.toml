@@ -22,6 +22,12 @@
   [headers.values]
     Cache-Control = "public, max-age=604800"
 
+# Invite links: wiifarmrewards.io/r/CODE opens the site with the friend's code.
+[[redirects]]
+  from = "/r/:code"
+  to = "/?ref=:code"
+  status = 302
+
 # wiifarmrewards.io/about opens the About page.
 [[redirects]]
   from = "/about"

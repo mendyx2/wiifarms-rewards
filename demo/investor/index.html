@@ -5,7 +5,12 @@
 <meta name="description" content="A ₦500 digital scratch card with instant cash under the foil, and every card goes into the Mega Draw. Prizes collected at WiiFarm Cooperative stockists nationwide. 18+ only.">
 <meta property="og:title" content="WiiFarm Rewards & Lotto">
 <meta property="og:description" content="Scratch. Reveal. Discover. ₦500 digital scratch cards with instant cash and a Mega Draw every 90 days. 18+ only.">
-<meta property="og:image" content="brand/logo.webp">
+<meta property="og:image" content="https://wiifarmrewards.io/brand/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://wiifarmrewards.io/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="icon" href="brand/icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -261,6 +266,7 @@ footer .max{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap}
 .hchips button[aria-pressed=true],.amts button[aria-pressed=true]{background:var(--em2);border-color:var(--em2);color:#fff}
 .amts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 18px}.amts button{padding:16px;font:800 18px Figtree;border-radius:16px}
 .two .btn{padding:12px 10px}
+.invited{background:rgba(233,185,73,.14);border:1px solid rgba(233,185,73,.5);color:#ffe7a3;border-radius:14px;padding:10px 14px;font-weight:600;font-size:15px;margin:-4px 0 14px}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -476,6 +482,15 @@ $("#signup").addEventListener("submit", (e) => {
   save(); openApp(want);
 });
 let want = "home";
+// Arriving from a friend's link (/r/CODE becomes /?ref=CODE): say so on the sign-up form, and tidy the address.
+const invitedBy = (() => { try { const c = new URLSearchParams(location.search).get("ref"); return c && /^[A-Z2-9]{6,8}$/i.test(c) ? c.toUpperCase() : null; } catch { return null; } })();
+if (invitedBy) {
+  try { history.replaceState(null, "", location.pathname + "#join"); } catch {}
+  const note = document.createElement("div"); note.className = "invited";
+  note.textContent = `You were invited by a friend (code ${invitedBy}). Create your demo account below.`;
+  $("#signup h3")?.after(note);
+  setTimeout(() => $("#join")?.scrollIntoView({ behavior: "smooth" }), 400);
+}
 document.querySelectorAll("[data-open]").forEach((b) => b.addEventListener("click", () => { want = b.dataset.open; if (user) openApp(want); else { $("#join").scrollIntoView({ behavior: "smooth" }); setTimeout(() => nm.focus({ preventScroll: true }), 700); } }));
 document.querySelectorAll('a[href="#join"]').forEach((a) => a.addEventListener("click", (e) => { if (user) { e.preventDefault(); openApp("home"); } }));
 
@@ -653,11 +668,13 @@ const MAT = [
   ["Text message", "WiiFarm Rewards: scratch a ₦500 card for instant cash up to N10,000, plus a Mega Draw entry. 18+ only. Play responsibly. {link}"],
   ["Social media", "Scratch. Reveal. Discover. ✨ WiiFarm Rewards cards are ₦500, with instant cash under the foil and a Mega Draw at the end of the season. Prizes are collected at WiiFarm Cooperative stockists nationwide. 18+ only. {link}"],
 ];
+// Links point at the live site (when the page is opened elsewhere, e.g. a preview, they still use the real domain).
+const SITE = /(^|\.)wiifarmrewards\.io$|\.netlify\.app$/.test(location.hostname) ? location.origin : "https://wiifarmrewards.io";
 function rnd(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
 function newAff() { return { code: Array.from({ length: 7 }, () => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[rnd(0, 31)]).join(""), friends: 0, buyers: 0, cards: 0, earned: 0 }; }
 const copy = (txt, btn) => { const done = () => { const o = btn.textContent; btn.textContent = "Copied ✓"; setTimeout(() => (btn.textContent = o), 1500); }; try { navigator.clipboard.writeText(txt).then(done, done); } catch { done(); } };
 function earn(note) {
-  const a = user.aff, link = `https://wiifarmrewards.ng/r/${a.code}`;
+  const a = user.aff, link = `${SITE}/r/${a.code}`;
   view.innerHTML = `${note ? `<div class="okbar">${note}</div>` : ""}<h3>Invite friends, earn</h3>
   <div class="season"><small>Earned from friends' cards</small><div class="p">${naira(a.earned)}</div><small>₦50 for every ₦500 card a friend buys · paid into your wallet</small></div>
   <div class="share"><small style="font-weight:700;color:#6b7a70">Your link · code <b class="mono" style="color:var(--em2)">${a.code}</b></small><div class="lnk" style="margin-top:6px">${link}</div><div class="two"><button class="btn small" id="cpl">Copy link</button><a class="btn small wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(MAT[0][1].replace("{link}", link))}">Share on WhatsApp</a></div></div>
