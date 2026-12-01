@@ -1,0 +1,8 @@
+{
+  "name": "wiifarmrewards-demo",
+  "private": true,
+  "description": "The investor demo site, hosted on Netlify. The only server code is the shared referral record (netlify/functions).",
+  "dependencies": {
+    "@netlify/blobs": "^8.1.0"
+  }
+}

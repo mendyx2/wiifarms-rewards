@@ -1,9 +1,15 @@
-# Netlify hosts the investor demo (a static site: no build step).
-# Connect this repository in Netlify and it publishes demo/investor.
+# Netlify hosts the investor demo: a static site plus one small function, the
+# shared referral record (demo/investor/netlify/functions/referrals.mjs, stored
+# in Netlify Blobs), so a friend's purchases on their own phone reach the
+# referrer's wallet. Functions need a Git-connected (or CLI) deploy: a
+# drag-and-drop deploy publishes the pages only.
 [build]
   base = "demo/investor"
   publish = "."
   command = ""
+
+[functions]
+  directory = "netlify/functions"
 
 [[headers]]
   for = "/*"
